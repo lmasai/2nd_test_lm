@@ -1,0 +1,11 @@
+                                                   The Jenner System                14:38 Sunday, December 6, 2026     1
+
+                         outbreak_                                            odr_     dv_    rommkey_
+                  Obs     number      location_type                           flag    flag      flag
+
+                   1     OB2020936    Group Home (ODR)                          1       .         .
+                   2     OB2021115    Group Home (ODR)                          1       .         .
+                   3     OB2021529    Homeless Shelter (Domestic Violence)      .       1         .
+                   4     OB2023001    Food Facility                             .       .         .
+                   5     OB2023002    Workplace                                 .       .         1
+

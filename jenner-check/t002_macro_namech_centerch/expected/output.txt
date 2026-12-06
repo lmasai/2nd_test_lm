@@ -1,0 +1,16 @@
+                                                   The Jenner System                14:38 Sunday, December 6, 2026     1
+
+             outbreak_
+      Obs     number      location                                            location_orig       location_orig_UP
+
+       1     HF2020103    Virgil Rehabilitation and Skilled Nursing Center    Virgil Rehab        VIRGIL REHAB
+       2     HF2020100    Some Care Center **                                 Some Care Center    SOME CARE CENTER
+       3     HF9999999    Unchanged Clinic                                    Unchanged Clinic    UNCHANGED CLINIC
+
+             location_    location_                                                        Covid19_
+      Obs     address        type      location_UP                                         facility
+
+       1         .            .        VIRGIL REHABILITATION AND SKILLED NURSING CENTER        .
+       2         .            .        SOME CARE CENTER                                        1
+       3         .            .        UNCHANGED CLINIC                                        .
+
