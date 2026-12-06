@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-06T14:38:38.981985Z",
+  "_captured_run_id": "r_9c6a1de00df24a78b462a8d981638b9b",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.OUTBREAKS has 5 observations and 3 variables.",
+    "NOTE: There were 5 observations read from the data set WORK.OUTBREAKS.",
+    "NOTE: The data set WORK.FLAGGED has 5 observations and 7 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

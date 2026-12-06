@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-06T14:38:52.019968Z",
+  "_captured_run_id": "r_6b4163ccd1634397a3315d53986be22e",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.FACILITIES has 3 observations and 2 variables.",
+    "NOTE: There were 3 observations read from the data set WORK.FACILITIES.",
+    "NOTE: The data set WORK.RENAMED has 3 observations and 8 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

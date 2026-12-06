@@ -1,0 +1,874 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4
+5
+6          /*=======================================================================================================================
+7          *last updated 7/21/2022;
+8
+9          NOTES
+10         *6/13/2020 - no longer manually renaming dup names as (1) and (2), instead autonmatically rename if not closed as False;
+11
+12
+13            *29340 The Old Rd , Castaic, CA, 91384;
+14            if outbreak_number = "OB2020161" then do;
+15               Longitude = "-118.610350";
+16               Latitude = "34.451777";
+17            end;
+18            *Gower St & 101 Frewway, Los Angeles;
+19            if outbreak_number = "OB2020466" then do;
+20               Longitude = "-118.322506";
+21               Latitude = "34.104321";
+22            end;
+23
+24            *10/16/20: Andreas email: OB that isn not a real outbreak is OB20201653 - Beyond the Bell, Euclid Elementary School.
+25                       Please suppress this on the admin list and public outbreak list. ;
+26
+27            *12/06/20: Rita email - PEH team investigation since they may not be part of this outbreak;
+28            if outbreak_number = "OB20202550" then delete;
+29
+30         *12/23/20  DO NOT post ODR sites online - confidential sites similar to PRK and DV sites;
+31
+32           *2/3/21: delete as false < 10;
+33            if outbreak_number in ( "OB2021585") then delete;
+34
+35         *04/06/212: added OB2021778 Union Rescue Mission, Hope Gardens Family Center DV shelter per PEH request as possible DV site;
+36         *04/07/21: PEH received confirmation that OB2021778 Union Rescue Mission, Hope Gardens Family Center is NOT a DV site and can remove from exclusion again;
+37
+38         *01/29/22 comment out all Long Term Psychiatric Hospital;
+39         ==========================================================================================================================*/
+40
+41
+42
+43
+44
+45         * HARD CODE FACILITY DELETION;
+46
+47         *hard code false or dup deletion per request-> need to double check to make sure they are not separate parts (snf/assisted) within the same facility;
+48
+49         %macro delch();
+50            *if location_type= "PEH Contact Tracing Location" then delete;
+51            *if outbreak_number = "OB20201653" then delete;
+52            *if outbreak_number = "OB20202550" then delete;
+53            *if outbreak_number in ( "OB2021585") then delete;
+54         %mend delch;
+55
+56
+57         *12/23/20 do not post ODR sites online - confidential sites similar to PRK and DV sites
+58         Copy from suppress_ODR;
+59         %macro odr();
+60            if outbreak_number in (
+61         "OB2020936"
+62         "OB2021115"
+63         "OB2021458"
+64                )
+65         or location_type = "Group Home (ODR)"
+66
+67         then odr_flag=1;
+68         %mend odr;
+69
+70
+71         *DV sites - include for internal use only!!!!
+72         Copy from suppress_DV;
+73         %macro internal();
+74            if outbreak_number in (
+75         "OB20202101"
+76         "OB20211226"
+77         "OB20211314"
+78         "OB20211453"
+79         "OB20212563"
+80         "OB2021529"
+81         "OB2021703"
+82         "OB20221598"
+83         "OB20221891"
+84         "OB2022514"
+85            )
+86         or location_type = "Homeless Shelter (Domestic Violence)"
+87
+88         then dv_flag=1;
+89
+90         /*Project Roomkey - include for internal use only*/
+91         if index(location, 'Hotel/Motel')>0 then rommkey_flag=1;
+92
+93         %mend internal;
+94
+95
+96
+97         * HARD CODE FACILITY NAME;
+98
+99         %macro namech();
+100
+101         length location location_orig location_orig_UP $150.;
+102         location_orig = Location;
+103         location_orig_UP = strip(upcase(compbl(location_orig)));
+104        * 1. LOCATION NAME;
+105         if outbreak_number = "HF2020103" then location = "Virgil Rehabilitation and Skilled Nursing Center";
+106         if outbreak_number = "HF20201103" then location = "Emanate Health Queen of the Valley Hospital - Pediatric Outpatient Clinic";
+107         if outbreak_number = "HF20201231" then location = "Little Sisters of the Poor (SNF)";
+108         if outbreak_number = "HF2020652" then location = "HealthRIGHT 360 - Prototypes Outpatient Behavioral Health Services Center";*05/23/22 updated to add space between;
+109         if outbreak_number = "HF2020726" then location = "Harbor Health Care, Inc. - La Fonda Division";
+110         if outbreak_number = "HF2020824" then location = "Mount San Antonio Gardens - Villas in Claremont";
+111         if outbreak_number = "HF2021136" then location = "Royal Oaks Manor - Bradbury Oaks (SNF)";
+112         if outbreak_number = "HF2021397" then location = "Windsor Gardens Convalescent Hospital";
+113         if outbreak_number = "HF2021418" then location = "Children's Hospital Los Angeles - Outpatient Rehabilitation Unit";
+114         if outbreak_number = "HF2021471" then location = "Verdugo Hills Hospital D/P APH";
+115         if outbreak_number = "HF2021552" then location = "Cedars-Sinai Medical Group of Encino";
+116         if outbreak_number = "HF202158" then location = "Royal Oaks Manor - Bradbury Oaks (SNF)";
+117         if outbreak_number = "HF2021583" then location = "Joyce Eisenberg-Keefer Medical Center D/P SNF";
+118         if outbreak_number = "HF202159" then location = "Joyce Eisenberg Keefer Medical Center-Auerbach Geriatric Psychiatric Unit";
+119         if outbreak_number = "HF2022112" then location = "DaVita Carson Pavilion Dialysis";
+120         if outbreak_number = "HF2022215" then location = "Windsor Gardens Convalescent Hospital";
+121         if outbreak_number = "HF2022245" then location = "Windsor Gardens Convalescent Center (Camino Healthcare)";
+122         if outbreak_number = "HF2022252" then location = "Royal Oaks Manor - Bradbury Oaks (SNF)";
+123         if outbreak_number = "HF2022286" then location = "Flower Villa, Inc.";
+124         if outbreak_number = "HF2022333" then location = "Joyce Eisenberg-Keefer Medical Center D/P SNF";
+125         if outbreak_number = "HF2022339" then location = "The Canterbury (SNF)";
+126         if outbreak_number = "HF202235" then location = "DaVita Century City Dialysis";
+127         if outbreak_number = "OB20201014" then location = "Rudolph and Sletten Project, Cal State LA";
+128         if outbreak_number = "OB2020112" then location = "Salvation Army - Winter Shelter";
+129         if outbreak_number = "OB20201123" then location = "Lakeshore Learning Materials - Warehouse";
+130         if outbreak_number = "OB2020116" then location = "Ambitions - Verdugo House 2";
+131         if outbreak_number = "OB20201168" then location = "Ms. Hazel's House - E 109th Place";*for sort order with #2;
+132         if outbreak_number = "OB20201170" then location = "Serenity Seniors Home III";
+133         if outbreak_number = "OB20201212" then location = "Ambitions - Van Ruiten Street";
+134         if outbreak_number = "OB20201241" then location = "Weingart / Gardner Library Bridge Housing";
+135         if outbreak_number = "OB20201253" then location = "Claremont Manor - Independent Living Unit";
+136         if outbreak_number = "OB20201331" then location = "Forma Brands LLC, Morphe";
+137         if outbreak_number = "OB20201416" then location = "LAX Terminal 6 - Alaska Airlines";
+138         if outbreak_number = "OB2020149" then location = "Ambitions - 183rd Street";
+139         if outbreak_number = "OB20201526" then location = "Ms. Hazel's House - Wall Street";
+140         if outbreak_number = "OB2020153" then location = "Narra Tree, Inc. - Jeffrey Home ";
+141         if outbreak_number = "OB20201541" then location = "Penny Lane - Satellite I";
+142         if outbreak_number = "OB2020159" then location = "Narra Tree, Inc. - Ibex Home";
+143         if outbreak_number = "OB20201599" then location = "New Harvest Christian School (Preschool and Church)";
+144         if outbreak_number = "OB2020164" then location = "Mariposa Home";
+145         if outbreak_number = "OB20201747" then location = "HACLA, Valley Office";
+146         if outbreak_number = "OB20201761" then location = "Weingart Center Cafe";
+147         if outbreak_number = "OB20201868" then location = "Lone Star Board & Care Tujunga";
+148         if outbreak_number = "OB20201883" then location = "Salvation Army Bell Shelter, JWCH Recuperative Care Program";
+149         if outbreak_number = "OB20201935" then location = "Green Meadows Recreation Center - School Aged Program";
+150         if outbreak_number = "OB20201950" then location = "TLC-Kronenthal House";
+151         if outbreak_number = "OB20201951" then location = "Webcor - Project Four Seasons Private Residences at Los Angeles";
+152         if outbreak_number = "OB20202005" then location = "Brightwater Guest Home 3";
+153         if outbreak_number = "OB20202011" then location = "The Kensington Sierra Madre";
+154         if outbreak_number = "OB20202014" then location = "Victory Homes International";
+155         if outbreak_number = "OB20202045" then location = "Royal Oaks (Assisted Living)";
+156         if outbreak_number = "OB20202048" then location = "House of Hope - Open Arms";
+157         if outbreak_number = "OB20202106" then location = "Blue Eagle Villas 2";
+158         if outbreak_number = "OB20202166" then location = "HACLA, Nickerson Gardens Apartments";
+159         if outbreak_number = "OB20202202" then location = "Arcadia Gardens Retirement Hotel (Memory Care Unit)";
+160         if outbreak_number = "OB20202208" then location = 'Lazy Dog Restaurant & Bar, Plaza West Covina';
+161         if outbreak_number = "OB2020221" then location = "Salvation Army - Hope Harbor, Tenant-Based";
+162         if outbreak_number = "OB20202276" then location = "Broadview Residential Care Center";
+163         if outbreak_number = "OB20202278" then location = "VB Care Homes";
+164         if outbreak_number = "OB20202306" then location = "House of Hope - San Pedro";
+165         if outbreak_number = "OB20202324" then location = "The Canterbury (RCFE)";
+166         if outbreak_number = "OB20202347" then location = "JCPenney, Northridge Fashion Center";
+167         if outbreak_number = "OB20202353" then location = "Evolution Media - Real Housewives of Beverly Hills";
+168         if outbreak_number = "OB20202375" then location = "Henkel Corporation - Chatsworth";
+169         if outbreak_number = "OB20202380" then location = "Menzies Aviation, Air China Cargo";
+170         if outbreak_number = "OB20202446" then location = "WCAY, Inc. SLS"; *with SLS;
+171         if outbreak_number = "OB20202449" then location = "Hope House For The Multiple-Handicapped - Hope House";
+172         if outbreak_number = "OB20202479" then location = "Hope House For The Multiple-Handicapped - Halifax House";
+173         if outbreak_number = "OB20202513" then location = "MDR Fertility Pharmacy - Encino";
+174         if outbreak_number = "OB20202554" then location = "LADWP - John Ferraro Bldg Ste A17";
+175         if outbreak_number = "OB2020256" then location = "Penny Lane Centers OP";
+176         if outbreak_number = "OB20202569" then location = "CLIMB, Inc. ARF";
+177         if outbreak_number = "OB20202571" then location = "LAX Terminal 5 - JetBlue Airways";
+178         if outbreak_number = "OB2020258" then location = "People's Care Specialized Residential Hargis";
+179         if outbreak_number = "OB20202606" then location = "CBS Studio Center Bungalow 3, Lyons Gate Production";
+180         if outbreak_number = "OB20202640" then location = "Rudolph and Sletten Project, The Rise Koreatown";
+181         if outbreak_number = "OB2020266" then location = "City View LA";
+182         if outbreak_number = "OB2020267" then location = "Fountainview at Eisenberg Village";
+183         if outbreak_number = "OB20202677" then location = "LA City General Services - Parking Services, El Pueblo Parking Lot 2 & 3";
+184         if outbreak_number = "OB20202686" then location = "United Cerebral Palsy Dronfield South";
+185         if outbreak_number = "OB20202741" then location = "R & R Masonry, Inc. - United Airlines East Maintenance Project";
+186         if outbreak_number = "OB20202754" then location = "Windsor Manor (Assisted Living)";
+187         if outbreak_number = "OB20202771" then location = "Masonry Concepts, Inc. (MCI), Venice High School Construction Site";
+188         if outbreak_number = "OB20202777" then location = "Golden Life SLS"; *SLS in own home;
+189         if outbreak_number = "OB20202882" then location = "Vallarta Supermarket #25";
+190         if outbreak_number = "OB20202884" then location = "LADWP - John Ferraro Bldg Ste A4";
+191         if outbreak_number = "OB20202888" then location = "BAPKO Metal, Inc. - United Airlines East Maintenance Project";
+192         if outbreak_number = "OB20202890" then location = "Tomaneng Guest Home I";
+193         if outbreak_number = "OB20202925" then location = "Ambitions - Rose House";
+194         if outbreak_number = "OB20202938" then location = "Star House III";
+195         if outbreak_number = "OB20202945" then location = "Ambitions - Verdugo House 1";
+196         if outbreak_number = "OB20203015" then location = "United Cerebral Palsy Westlake House";
+197         if outbreak_number = "OB20203019" then location = "Hope House For The Multiple-Handicapped - MaryJo House";
+198         if outbreak_number = "OB20203022" then location = "Robilyn Guest Home, Inc. #3";
+199         if outbreak_number = "OB20203043" then location = "Bixby Knoll Place II";
+200         if outbreak_number = "OB20203048" then location = "Pacifica Senior Living Hollywood Hills";
+201         if outbreak_number = "OB20203078" then location = "Webcor - Project 945 W 8th Street";
+202         if outbreak_number = "OB20203213" then location = "Summer Wind Manor VII";
+203         if outbreak_number = "OB20203232" then location = "Golden Haven Guest Home";
+204         if outbreak_number = "OB20203271" then location = "Salvation Army - Hope Harbor, Residential Treatment Facility";
+205         if outbreak_number = "OB20203290" then location = "Matharu Home #1";
+206         if outbreak_number = "OB20203292" then location = "Penny Lane Centers GH";
+207         if outbreak_number = "OB20203306" then location = "Ambitions - Devlin Facility";
+208         if outbreak_number = "OB20203376" then location = "United Cerebral Palsy White Oak House";
+209         if outbreak_number = "OB20203417" then location = "People's Care Kaiser Specialized Residential Alhambra";
+210         if outbreak_number = "OB20203496" then location = "Hope House For The Multiple-Handicapped - Holiday House";
+211         if outbreak_number = "OB20203499" then location = "TFC Manufacturing, Inc. - Watson Plaza";
+212         if outbreak_number = "OB2020423" then location = "Goodlife Residential Home 2";
+213         if outbreak_number = "OB2020441" then location = "Sunshine Heights II";
+214         if outbreak_number = "OB2020460" then location = "St. John of God Retirement and Assisted Living Care Center (Grand Building)";
+215         if outbreak_number = "OB2020474" then location = "Easter Seals Debra Home";
+216         if outbreak_number = "OB2020486" then location = "Royal Oaks (Independent Living)";
+217         if outbreak_number = "OB2020573" then location = "LA City Building and Safety - Metro (Downtown)";
+218         if outbreak_number = "OB2020695" then location = "LA County DPSS - Gain Region 5";
+219         if outbreak_number = "OB2020728" then location = "LA County DPSS - El Monte 1st Floor";
+220         if outbreak_number = "OB2020777" then location = "Anning-Johnson Company - Vermont Corridor Construction Project";
+221         if outbreak_number = "OB2020787" then location = "APM Terminals Pacific LLC";
+222         if outbreak_number = "OB2020818" then location = "Kedren Community Mental Health Center";
+223         if outbreak_number = "OB2020832" then location = "Claremont Manor - Memory Care Unit";
+224         if outbreak_number = "OB2020853" then location = "Bridge II Adult Residential Facility";
+225         if outbreak_number = "OB2020865" then location = "Wayfinder Family Services - STRTP";
+226         if outbreak_number = "OB2020944" then location = "Antojitos Cocina Mexicana, Universal CityWalk";
+227         if outbreak_number = "OB2020956" then location = "Mission Foods, Los Angeles";
+228         if outbreak_number = "OB2020969" then location = "J. Paul Getty Trust, Getty Villa";
+229         if outbreak_number = "OB2020988" then location = 'Grifols - Headquarters';
+230         if outbreak_number = "OB20211035" and location = "Dimondale Adolescent Care Facility Carson" then location = "Dimondale Adolescent Care Facility";
+231         if outbreak_number = "OB20211098" then location = "Rush Truck Center - Los Angeles";
+232         if outbreak_number = "OB20211109" then location = 'Motion Picture Industry Pension & Health Plans';
+233         if outbreak_number = "OB20211132" then location = "Henkel Corporation - Culver City";
+234         if outbreak_number = "OB20211135" then location = "LA City Public Works - Bureau of Street Services";
+235         if outbreak_number = "OB20211156" then location = "Red Studios Hollywood - The Masked Singer";
+236         if outbreak_number = "OB20211200" then location = "Northrop Grumman - Redondo Beach";
+237         if outbreak_number = "OB20211254" then location = "Hilton Universal City";
+238         if outbreak_number = "OB20211257" then location = "Peloton - Field Operations Valencia";
+239         if outbreak_number = "OB20211259" then location = "LASC Stanley Mosk Courthouse";
+240         if outbreak_number = "OB20211328" then location = "Land Air Express, Inc. DBA Isaac Holdings";
+241         if outbreak_number = "OB20211372" then location = "Notre Dame High School";
+242         if outbreak_number = "OB20211473" then location = "Parsec, Inc. - Commerce";
+243         if outbreak_number = "OB20211488" then location = "Webcor - Project 960 W 7th Street";
+244         if outbreak_number = "OB20211618" then location = "Largo Concrete, Inc. - Project Blue Sky";
+245         if outbreak_number = "OB2021163" then location = "Wachter Family Home";
+246         if outbreak_number = "OB20211648" then location = "U.S. Pole Lighting Company, Inc.";
+247         if outbreak_number = "OB20211650" then location = "Ms. Hazel's House - 64th Street";
+248         if outbreak_number = "OB20211674" then location = "St. Bernardine of Siena Children's Center";
+249         if outbreak_number = "OB20211793" then location = "Holland Partner Group, Construction Site Office";
+250         if outbreak_number = "OB20211842" then location = "KCS West, Silicon Beach Construction Site Office";
+251         if outbreak_number = "OB20211849" then location = "Sisters of Social Service, Holy Spirit Retreat Center";
+252         if outbreak_number = "OB20211862" then location = "Culver City Elks Lodge #1917";
+253         if outbreak_number = "OB20211939" then location = "Queen Nails, Burbank Town Center";
+254         if outbreak_number = "OB2021196" then location = "USC Department of Public Safety";
+255         if outbreak_number = "OB20212078" then location = "O'Reilly Auto Parts #4605";
+256         if outbreak_number = "OB20212094" then location = "Spectrum Store - Santa Clarita";
+257         if outbreak_number = "OB20212162" then location = "Ambitions - 219th Facility";
+258         if outbreak_number = "OB20212237" then location = "TOM TOM Restaurant & Bar";
+259         if outbreak_number = "OB20212324" then location = "BNBuilders, Inc. - Kite Pharma Project";
+260         if outbreak_number = "OB20212396" then location = "Wayfinder Family Services - TSCF";
+261         if outbreak_number = "OB20212400" then location = "Lee Adult Home";
+262         if outbreak_number = "OB2021241" then location = "Ambitions - Hedda Street";
+263         if outbreak_number = "OB20212430" then location = "Yard House, Northridge Fashion Center";
+264         if outbreak_number = "OB20212450" then location = "Shin-Sen-Gumi Hakata Ramen - Gardena";
+265         if outbreak_number = "OB20212466" then location = "Center for Discovery - Whittier";
+266         if outbreak_number = "OB2021251" then location = "Candlelight Home, Angela";
+267         if outbreak_number = "OB20212534" then location = "FRIDA Mexican Cuisine - Cerritos";
+268         if outbreak_number = "OB20212535" then location = 'Lazy Dog Restaurant & Bar, Del Amo Fashion Center';
+269         if outbreak_number = "OB20212545" then location = "Visions Adolescent Treatment Center";
+270         if outbreak_number = "OB2021256" then location = "Glenair Head Office";
+271         if outbreak_number = "OB20212589" then location = "Loyola High School of Los Angeles";
+272         if outbreak_number = "OB20212597" then location = "Hope House For The Multiple-Handicapped - Hope House";
+273         if outbreak_number = "OB20212601" then location = "The Canterbury (RCFE)";
+274         if outbreak_number = "OB20212603" then location = "Wood Ranch BBQ & Grill, Burbank Town Center";
+275         if outbreak_number = "OB20212605" then location = "Wood Ranch BBQ & Grill, The Grove";
+276         if outbreak_number = "OB20212621" then location = "Old Republic Title, Glendale Galleria";
+277         if outbreak_number = "OB20212633" then location = "J. Paul Getty Trust, Getty Center ";
+278         if outbreak_number = "OB20212637" then location = "The Kitchen By Wolfgang Puck - LAX"; *"LAX Terminal 6 - The Kitchen By Wolfgang Puck";
+279         if outbreak_number = "OB2021296" then location = "LA County DPSS - Inglewood, Customer Service Center II Floor 11";
+280         if outbreak_number = "OB2021300" then location = "Royal Oaks (Assisted Living)";
+281         if outbreak_number = "OB2021320" then location = "Penny Lane - Satellite II";
+282         if outbreak_number = "OB2021354" then location = "Visions Adolescent Treatment Center";
+283         if outbreak_number = "OB2021367" then location = "Wood Ranch BBQ & Grill, Northridge Fashion Center";
+284         if outbreak_number = "OB2021403" then location = "TLC Community House";
+285         if outbreak_number = "OB2021430" then location = "Tarzana Treatment Centers Antelope Valley RTP";
+286         if outbreak_number = "OB2021466" then location = "Touching Lives Homes 2";
+287         if outbreak_number = "OB2021537" then location = "Crissair, Inc.";
+288         if outbreak_number = "OB2021539" then location = "TLC Parthenia Home (ARF)";
+289         if outbreak_number = "OB2021545" then location = "People's Care Kaiser Specialized Residential Monterey Park";
+290         if outbreak_number = "OB2021664" then location = "St. John Eudes Parish";
+291         if outbreak_number = "OB202172" then location = "Hilltop Haven #1";
+292         if outbreak_number = "OB2021932" and location = "New Century Plaza (Project)" then location = "New Century Plaza - Construction Site";
+293         if outbreak_number = "OB2021960" then location = "GardaWorld Cash Services";
+294         if outbreak_number = "OB2021981" then location = "Penny Lane - Satellite VI"; *recode once closed;
+295         if outbreak_number = "OB2022112" then location = "LA CADA Allen House";
+296         if outbreak_number = "OB2022119" then location = "Neurorestorative California (Oso South)";
+297         if outbreak_number = "OB20221191" then location = "Bentley Suites by Serenity Care Health";
+298         if outbreak_number = "OB2022130" then location = "Weingart Center Cafe";
+299         if outbreak_number = "OB2022138" then location = "LA County DPSS - Hawthorne Medi-Cal";
+300         if outbreak_number = "OB2022143" then location = "The Grove at Cerritos (RCFE)";
+301         if outbreak_number = "OB2022145" then location = "Krismar Construction Co, Inc. - Project";
+302         if outbreak_number = "OB20221485" then location = "TechStyle Fashion Group - Fabletics";
+303         if outbreak_number = "OB2022149" then location = "Unifi - Cabin Service Warehouse";
+304         if outbreak_number = "OB202215" then location = "Pacifica Senior Living Hollywood Hills";
+305         if outbreak_number = "OB20221515" then location = "LA City Department of Recreation and Parks - Hansen Dam Aquatic Center, Pool";
+306         if outbreak_number = "OB20221526" then location = "Penske Truck Leasing Co. La Mirada";
+307         if outbreak_number = "OB2022155" then location = "Ambitions - Van Ruiten Street";
+308         if outbreak_number = "OB20221555" then location = "Holy Family Catholic School";
+309         if outbreak_number = "OB20221559" then location = "The Gardens Casino - Hawaiian Gardens";
+310         if outbreak_number = "OB20221601" then location = "Sony Pictures Studios - Barrymore & Thalberg Bldgs";
+311         if outbreak_number = "OB20221730" then location = "TechStyle Fashion Group";
+312         if outbreak_number = "OB20221857" then location = "Grifols - Los Angeles";
+313         if outbreak_number = "OB20221893" then location = "CoCo ICHIBANYA Curry Restaurant - Torrance";
+314         if outbreak_number = "OB2022192" then location = "Stranger Things Store, The Americana at Brand";
+315         if outbreak_number = "OB20221930" then location = "Estrella Media, Inc. - Empire Ave";
+316         if outbreak_number = "OB2022259" then location = "Ms. Hazel's House - E 109th Place #2";
+317         if outbreak_number = "OB2022276" then location = "Royal Oaks (Independent Living)";
+318         if outbreak_number = "OB2022297" then location = "Louis Vuitton, Westfield Topanga & The Village";
+319         if outbreak_number = "OB2022327" then location = "The Gardens Casino - Hawaiian Gardens";
+320         if outbreak_number = "OB2022336" then location = "Republic Services - Sun Valley";
+321         if outbreak_number = "OB2022339" then location = "Jacoby & Meyers";
+322         if outbreak_number = "OB202239" then location = "Wokcano - Valencia Town Center";
+323         if outbreak_number = "OB2022429" then location = "Arktura LLC - Global HQ";
+324         if outbreak_number = "OB2022435" then location = "Skechers USA Corporate Headquarters";
+325         if outbreak_number = "OB202254" then location = "Super Mex - Lakewood";
+326         if outbreak_number = "OB2022569" then location = "Salvation Army - Hope Harbor, Residential Treatment Facility";
+327         if outbreak_number = "OB2022610" then location = "MonteCedro Retirement Community";
+328         if outbreak_number = "OB202265" then location = "REM California - Bellflower";
+329         if outbreak_number = "OB2022659" then location = "Menzies Aviation, LAX";
+330         if outbreak_number = "OB202266" then location = "Paradigm Malibu - Point Dume";
+331         if outbreak_number = "OB2022660" then location = "NeuroRestorative California (Northridge)";
+332         if outbreak_number = "OB202274" then location = "People's Care Monterey Park Home";
+333         if outbreak_number = "OB2022744" then location = "Holy Infant Home for Children";
+334         if outbreak_number = "OB2022764" then location = "San Gabriel Valley Training Center";
+335         if outbreak_number = "OB2022770" then location = "Peloton - Field Operations Santa Fe Springs";
+336         if outbreak_number = "OB2022946" then location = "Positive Steps Men's Residential Treatment";
+337         if outbreak_number = "OB202298" then location = "Progressive Gaming - The Commerce Casino & Hotel";
+338         if outbreak_number in ("HF2020126" "HF2020685" "HF20201262") then location = "Flower Villa, Inc.";
+339         if outbreak_number in ("HF2020411" "HF2020889" "HF20201310") then location = "Seacrest Postacute Care Center - San Pedro";
+340         if outbreak_number in ("HF2020432" "HF2020925") then location = "Royal Oaks Manor - Bradbury Oaks (SNF)";
+341         if outbreak_number in ("HF202091" "HF2020926") then location = "Joyce Eisenberg-Keefer Medical Center D/P SNF";
+342         if outbreak_number in ("OB20201342" "OB20211214") then location = "LA Metro ExpressLanes - Customer Service Center";
+343         if outbreak_number in ("OB2020157" "OB20203032") then location = "Ararat Home of Los Angeles";
+344         if outbreak_number in ("OB2020191" "OB20201876") then location = "MonteCedro Retirement Community";
+345         if outbreak_number in ("OB20201947" "OB202170") then location = "Sparr Heights Estates, Memory Care Unit";
+346         if outbreak_number in ("OB20202098" "OB2020126") then location = "Little Sisters of The Poor (RCFE)";
+347         if outbreak_number in ("OB20202260" "OB20211240" "OB20211756") then location = "U.S. Borax, Inc.";
+348         if outbreak_number in ("OB20202582" "OB20201038" "OB20201260") then location = "Atherton Baptist Homes (RCFE)";
+349         if outbreak_number in ("OB2020278" "OB20203103") then location = "Leisure Vale Retirement Hotel";
+350         if outbreak_number in ("OB2020279" "HF20201141") then location = "The Canterbury (SNF)";
+351         if outbreak_number in ("OB20203008" "OB20211268") then location = "Paradigm Malibu - Point Dume";
+352         if outbreak_number in ("OB2020334" "OB20201105" "OB20202963") then location = "Wayfinder Family Services - TSCF";
+353         if outbreak_number in ("OB2020371" "OB2020910" "OB20202241") then location = "San Dimas Retirement Center"; *ccld name;
+354         if outbreak_number in ("OB2020471" "OB20203180") then location = "St. John of God Retirement and Assisted Living Care Center";
+355         if outbreak_number in ("OB2020619" "OB20202323") then location = "GFF Manufacturing Plant";
+356         if outbreak_number in ("OB2020676" "OB20203424" "OB20211744") then location = "The Grove At Cerritos (RCFE)";*10/02/21: add OB20211744;
+357         if outbreak_number in ("OB2020890" "OB20202813" "OB20211559" "OB2022563") then location = "Posada at Whittier";
+358         if outbreak_number in ("OB2020977" "OB20211719") then location = "J. Paul Getty Trust, Getty Center";
+359         if outbreak_number in ("OB20211288" "OB20212463") then location = "Cantina FRIDA Mexican Cuisine & Bar - Beverly Hills"; *different address from frida rest;
+360         if outbreak_number in ("OB20211357" "OB20211827") then location = "United Rock Products - Avenida Barbosa";
+361         if outbreak_number in ("OB20211711" "OB2022723") then location = "Leisure Vale Retirement Hotel";
+362         if outbreak_number in ("OB2021273" "OB2020254") then location = "Broadview Christian Science Nursing";
+363         if outbreak_number in ("OB2021330" "OB20201165") then location = "LA County DCFS - Van Nuys";
+364         if outbreak_number in ("OB2021616" "OB2020572") then location = "LA CADA Allen House";
+365         if outbreak_number in ("OB20221019" "OB20201751") then location = "Eisenberg Village of the LA Jewish Home for the Aging";
+366         if upcase(compress(strip(location), ", ")) = "THEARCHERSCHOOLFORGIRLSLOSANGELES" then location = "The Archer School For Girls";
+367         if upcase(location = "WILLOW ELEMENTARY") then location = "Willow Elementary School";
+368         if upcase(location) = "DIXIE CANYON ELEMENTARY" then location = "Dixie Canyon Elementary School";
+369         if upcase(location) = "GRANADA HILLS CHARTER HIGHSCHOOL" or upcase(location) = "GRANADA HILLS CHARTER HIGH SCHOOL" then location = "Granada Hills Charter School, High School";
+370         if upcase(location) = "KINDRED HOSPITAL - PARAMOUNT" then location = "Kindred Hospital Paramount";
+371         if upcase(location) = "LOMITA ELEMENTARY MATH/SCIENCE/TECHNOLOGY MAGNET" then location = "Lomita Math/Science/Technology Magnet Elementary School";
+372         if upcase(location) = "PALM ELEMENTARY" then location = "Palm Elementary School";
+373         if upcase(location) = "THE HOSPICE HOUSE OF PRESBYTERIAN INTERCOMMUNITY" then location = "THE HOSPICE HOUSE PRESBYTERIAN INTERCOMMUNITY";
+374         if upcase(location) = "UPS BALDWIN PARK" then location = "UPS - Baldwin Park";
+375         if upcase(location) = "WILLIAMS ELEMENTARY" then location = "Williams Elementary School";
+376         location = tranwrd(location, "# ", "#");
+377         location = tranwrd(location, "Angeles Vista Wayfinder Family Services", "Wayfinder Family Services");
+378         location = tranwrd(location, "Antelope Valley College Nursing", "Antelope Valley College, Nursing");
+379         location = tranwrd(location, "Apple Store -", "Apple Store,");
+380         location = tranwrd(location, "Apple Store Beverly Center", "Apple Store, Beverly Center");
+381         location = tranwrd(location, "Apple Store Glendale Galleria", "Apple Store, Glendale Galleria");
+382         location = tranwrd(location, "Bed, Bath and Beyond", 'Bed Bath & Beyond');
+383         location = tranwrd(location, "Best Buy-Downey", "Best Buy Downey");
+384         location = tranwrd(location, "Brookdale Assisted Living North Tarzana RCFE", "Brookdale North Tarzana");
+385         location = tranwrd(location, "Brookdale Central Senior Living-Whittier", "Brookdale Central Whittier");
+386         location = tranwrd(location, "Brookdale Chatsworth Assisted Living", "Brookdale Chatsworth");
+387         location = tranwrd(location, "Brookdale Ocean House Assisted Living", "Brookdale Ocean House");
+388         location = tranwrd(location, "California Highway Patrol - ", "California Highway Patrol ");
+389         location = tranwrd(location, "California Highway Patrol ", "California Highway Patrol - ");
+390         location = tranwrd(location, "California Mission Inn - Residential Care", "California Mission Inn");
+391         location = tranwrd(location, "Campus Residential Dining UCLA", "Campus Residential Dining, UCLA");
+392         location = tranwrd(location, "Cedar Sinai Medical Center", "Cedars-Sinai Medical Center");
+393         location = tranwrd(location, "Cedars Sinai", "Cedars-Sinai");
+394         location = tranwrd(location, "Choice R Us- Ward House", "Choice R Us - Ward House");
+395         location = tranwrd(location, "Choices R Us - Cleveland Home", "Choices R Us - Cleveland");
+396         location = tranwrd(location, "Choices R Us - Ward House", "Choices R Us - Ward");
+397         location = tranwrd(location, "Choices R Us-Faust", "Choices R Us - Faust");
+398         location = tranwrd(location, "Clara Shortridge Foltz Criminal Justice Center", "Clara Shortridge-Foltz CJC");
+399         location = tranwrd(location, "CLIMB SLS", "CLIMB, Inc. SLS");
+400         location = tranwrd(location, "CN Residential Home #", "CN Home #");
+401         location = tranwrd(location, "CN Residential Home #7", "CN Home #7");
+402         location = tranwrd(location, "Coca Cola", "Coca-Cola");
+403         location = tranwrd(location, "Davita - ", "Davita ");
+404         location = tranwrd(location, "Delano Recreation Center, LA City Rec & Parks", "LA City Department of Recreation and Parks - Delano Recreation Center, Day Camp");
+405         location = tranwrd(location, "Downey Fire Department - Station 3", "Downey Fire Department - Fire Station 3");
+406         location = tranwrd(location, "Dunkin Donuts - Terminal 4 LAX", "LAX Terminal 4 - Dunkin Donuts");
+407         location = tranwrd(location, "Elementry", "Elementary");
+408         location = tranwrd(location, "Fire Department, Fire Station", "Fire Department - Fire Station");
+409         location = tranwrd(location, "Food 4 Less 360", "Food 4 Less #360");
+410         location = tranwrd(location, "Frito Lay", "Frito-Lay");
+411         location = tranwrd(location, "Glen Park at Glendale - Boynton St.", "Glen Park at Glendale - Boynton St");
+412         location = tranwrd(location, "GZ building", "GZ Bldg");
+413         location = tranwrd(location, "Hi Hopes, Inc.", "Hi-Hopes, Inc.");
+414         location = tranwrd(location, "Hope Gardens Family Center - Union Rescue Mission", "Union Rescue Mission, Hope Gardens Family Center");
+415         location = tranwrd(location, "Hope Gardens Family Center- Union Rescue Mission", "Union Rescue Mission, Hope Gardens Family Center");
+416         location = tranwrd(location, "Hospital Forensic Unit", "Hospital Unit");
+417         location = tranwrd(location, "Humble Haven RCFE LLC", "Humble Haven RCFE");
+418         location = tranwrd(location, "In-N-Out #", "In-N-Out Burger #");
+419         location = tranwrd(location, "Islands - #26", "Islands #26");
+420         location = tranwrd(location, "James A Garfield", "James A. Garfield");
+421         location = tranwrd(location, "JCPenney - ", "JCPenney, ");
+422         location = tranwrd(location, "Joyce Eisenberg Keefer Medical Center-Auerbach Geriatric Psychiatric Unit", "Joyce Eisenberg Keefer Medical Center - Auerbach Geriatric Psychiatric Unit");
+423         location = tranwrd(location, "Kaiser Permanante", "Kaiser Permanente");
+424         location = tranwrd(location, "Kei Ai ", "Kei-Ai ");
+425         location = tranwrd(location, "La casa Home-David & Margaret", "David and Margaret Home, La Casa Group Home");
+426         location = tranwrd(location, "LA City Department of Recreation and Parks", "LA City Recreation and Parks");
+427         location = tranwrd(location, "LA City Recreation & Parks", "LA City Recreation and Parks");
+428         location = tranwrd(location, "LA County Department of Public Works", "LA County DPW");
+429         location = tranwrd(location, "LA County Metro", "LA Metro");
+430         location = tranwrd(location, "Le Bleu Chateau - Bleu Bldg.", "Le Bleu Chateau");
+431         location = tranwrd(location, "Los Angeles County Department of Public Health", "LA County DPH");
+432         location = tranwrd(location, "Los Angelse", "Los Angeles");
+433         location = tranwrd(location, "Louise House #4", "Louise House 4");
+434         location = tranwrd(location, "Luskin Conference Center 3", "Luskin Conference Center");
+435         location = tranwrd(location, "Martin Luther King Junior ", "Martin Luther King, Jr. ");
+436         location = tranwrd(location, "Motion Picture and TV Fund", "Motion Picture & Television Fund");
+437         location = tranwrd(location, "Mount San Antonio", "Mt. San Antonio");
+438         location = tranwrd(location, "Ms Hazel's", "Ms. Hazel's");
+439         location = tranwrd(location, "Mt San", "Mt. San");
+440         location = tranwrd(location, "Netflix - Epic Building", "Netflix Epic Building");
+441         location = tranwrd(location, "New Century Plaza-South Tower", "New Century Plaza - South Tower");
+442         location = tranwrd(location, "Northrop Grumman (Carpentry Department)", "Northrop Grumman - Redondo Beach (Carpentry Department)");
+443         location = tranwrd(location, "Northrup Grumman", "Northrop Grumman");
+444         location = tranwrd(location, "Pepperdine Athletics", "Pepperdine University Athletics");
+445         location = tranwrd(location, "Pepperdine University, Athletics", "Pepperdine University Athletics");
+446         location = tranwrd(location, "Portos Bakery", "Porto's Bakery");
+447         location = tranwrd(location, "Pre -School", "Pre-School");
+448         location = tranwrd(location, "Providence St. Joseph Medical Center", "Providence Saint Joseph Medical Center");
+449         location = tranwrd(location, "Raytheon Intelligence and Space Building", "Raytheon Intelligence & Space - Building");
+450         location = tranwrd(location, "Reebok Store (Citadel Outlets)", "Reebok Store, Citadel Outlets");
+451         location = tranwrd(location, "Regency Grand @ West Covina", "Regency Grand of West Covina");
+452         location = tranwrd(location, "RIGHT 360 Walden House", "RIGHT 360 - Walden House");
+453         location = tranwrd(location, "Rose Valley Garsias", "Rose Valley Garfias");
+454         location = tranwrd(location, "Saint Richard Pampuri Residential (Care) Facility", "St. Richard Pampuri Residential Care Facility");
+455         location = tranwrd(location, "Santa Fe Dam, LA County Department of Parks and Recs", "LA County Department of Parks and Recreation - Santa Fe Dam");
+456         location = tranwrd(location, "Serenity - Recuperative Care", "Serenity Recuperative Care");
+457         location = tranwrd(location, "Sierra Madre Fire Station", "Sierra Madre Fire Department - Fire Station");
+458         location = tranwrd(location, "Sit n Sleep", "Sit 'n Sleep");
+459         location = tranwrd(location, "Smart and Final", "Smart & Final");
+460         location = tranwrd(location, "Southern California Hospital Culver City", "Southern California Hospital at Culver City");*for sort order with other cities;
+461         location = tranwrd(location, "Southern California Orthopedics Institute", "Southern California Orthopedic Institute");
+462         location = tranwrd(location, "St Joseph Center", "St. Joseph Center");
+463         location = tranwrd(location, "Staples #0", "Staples #0");
+464         location = tranwrd(location, "Starview Adolescent Center", "Star View Adolescent Center");
+465         location = tranwrd(location, "SUNRISE ASSISTED LIVING OF WEST HILLS", "SUNRISE OF WEST HILLS");
+466         location = tranwrd(location, "Sunrise at San Moreno", "Sunrise at San Marino");
+467         location = tranwrd(location, "Sunrise-Beverly Hills", "Sunrise of Beverly Hills");
+468         location = tranwrd(location, "SVS-Wilmington", "SVS - Wilmington");
+469         location = tranwrd(location, "The Rehabilitation Center of Beverly Hills", "The Rehabilitation Centre of Beverly Hills");
+470         location = tranwrd(location, "TLC - ", "TLC ");
+471         location = tranwrd(location, "TLC-", "TLC ");
+472         location = tranwrd(location, "Torrance Fire Department - Station", "Torrance Fire Department - Fire Station");
+473         location = tranwrd(location, "TORRANCE MEMORIAL MEDICAL CENTER SNF/DP", "TORRANCE MEMORIAL MEDICAL CENTER D/P SNF");
+474         location = tranwrd(location, "UCLA Midvale Ave.", "UCLA Midvale Ave");
+475         location = tranwrd(location, "United Cerebral Palsy - Harbor Home", "United Cerebral Palsy Harbor Home");
+476         location = tranwrd(location, "United Cerebral Palsy", "Momentum (Previously UCPLA)");
+477         location = tranwrd(location, "Vallarta Supermarket #", "Vallarta Supermarkets #");
+478         location = tranwrd(location, "Vista Del Mar Child and Family Services - ", "Vista Del Mar Child and Family Services, ");
+479         location = tranwrd(location, "Vista del Mar Child and Family Services: ", "Vista Del Mar Child and Family Services, ");
+480         location = tranwrd(location, "Winterhaven Home-David & Margaret Family Services", "David and Margaret Home, Winterhaven Group Home");
+481         location = tranwrd(location, "Wood Ranch BBQ & Grill ", "Wood Ranch BBQ & Grill, ");
+482         location = tranwrd(location, "Wood Ranch BBQ and Grill", "Wood Ranch BBQ & Grill");
+483
+484         /*Previous Names for LTCs*/
+485         if location_address =: "1 E Commonwealth Ave" and location_type =: "Residential" then location = "Brookdale Alhambra (Previously Alhambra Assisted Living)";
+486         if location_address =: "10158 Sunland Blvd" and location_type =: "Skilled" then location = "The Hills Healthcare Center (Previously Shadow Hills Convalescent Hospital)";
+487         if location_address =: "1020 S Fairfax Ave" and location_type =: "Skilled" then location = "Miracle Mile Healthcare Center (Previously Beverly West Healthcare)";
+488         if location_address =: "10454 Amestoy Ave" and location_type =: "Intermediate" then location = "Momentum (Previously UCPLA) Amestoy South";
+489         if location_address =: "10458 Amestoy Ave" and location_type =: "Intermediate" then location = "Momentum (Previously UCPLA) Amestoy North";
+490         if location_address =: "10830 Oxnard St" and location_type =: "Skilled" then location = "Vineland Post-Acute (Previously Golden State Colonial Healthcare Center)";
+491         if location_address =: "1154 S Alvarado St" and location_type =: "Skilled" then location = "Alvarado Care Center (Previously Emerald Terrace Convalescent Hospital)";
+492         if location_address =: "12260 Foothill Blvd" and location_type =: "Skilled" then location = "Golden Legacy Care Center (Previously San Fernando Post Acute Hospital)";
+493         if location_address =: "13000 Victory Blvd" and location_type =: "Skilled" then location = "Valley Village Care Center (Previously Windsor Gardens Healthcare Center of the Valley)";
+494         if location_address =: "13272 Dronfield Ave" and location_type =: "Intermediate" then location = "Momentum (Previously UCPLA) Dronfield North";
+495         if location_address =: "13274 Dronfield Ave" and location_type =: "Intermediate" then location = "Momentum (Previously UCPLA) Dronfield South";
+496         if location_address =: "13449 Biola Ave" and location_type =: "Residential" then location = "Supercare Guest Home (Previously ARC Care for the Elderly)";
+497         if location_address =: "13922 Cerise Ave" and location_type =: "Skilled" then location = "Windsor Gardens Convalescent Center of Hawthorne (Previously Camino Healthcare)";
+498         if location_address =: "14109 Hubbard St" and location =: "Intermediate"  then location = "Momentum (Previously UCPLA) Hubbard";
+499         if location_address =: "1416 W 6th St" and location_type =: "Skilled" then location = "Seacrest Post-Acute Care Center (Previously Seacrest Convalescent Hospital)";
+500         if location_address =: "1601 S Baldwin Ave" and location_type =: "Skilled" then location = "Arcadia Care Center (Previously Arcadia Health Care Center)";
+501         if location_address =: "1623 Arizona Ave" and location_type =: "Skilled" then location = "Berkley West Healthcare Center (Previously Berkley West Convalescent Hospital)";
+502         if location_address =: "16530 S Broadway" and location_type =: "Skilled" then location = "West Gardena Post Acute (Previously Greenfield Care Center of Gardena)";
+503         if location_address =: "1729 252nd St" and location =: "Intermediate" then location = "Momentum (Previously UCPLA) Harbor Home";
+504         if location_address =: "1740 S San Dimas Ave" and location_type =: "Residential" then location = "Serento Casa (Previously Brookdale San Dimas)";
+505         if location_address =: "1740 S San Dimas Ave" and location_type =: "Skilled" then location = "Serento Casa SNF (Previously Brookdale San Dimas)";
+506         if location_address =: "17650 Devonshire St" and location_type =: "Skilled" then location = "Brookdale Northridge (Previously The Gardens Health Care Center)";
+507         if location_address =: "17836 Woodruff Ave" and location_type =: "Skilled" then location = "Cerritos Vista Healthcare Center (Previously Woodruff Convalescent Center)";
+508         if location_address =: "1900 Grismer Ave" and location_type =: "Residential" then location = "Burbank Senior Villa East (Previously Le Bleu Chateau - Bleu)";
+509         if location_address =: "1911 Grismer Ave" and location_type =: "Residential" then location = "Burbank Senior Villa West (Previously Le Bleu Chateau - Gold)";
+510         if location_address =: "2021 Arizona Ave" and location_type =: "Skilled" then location = "Berkley East Healthcare Center (Previously Berkley East Convalescent Hospital)";
+511         if location_address =: "2193 Saticoy St" and location_type =: "Homeless Shelter" then location = "Protoypes - Saticoy (Previously Protoypes - Bridge Housing)";
+512         if location_address =: "2250 29th St" and location_type =: "Skilled" then location = "Sunset Park Healthcare (Previously Santa Monica Convalescent Center II)";
+513         if location_address =: "22520 Maple Ave" and location_type =: "Skilled" then location = "Beachside Post Acute (Previously Royalwood Care Center)";
+514         if location_address =: "2828 Pico Blvd" and location_type =: "Skilled" then location = "Ocean Park Healthcare (Previously Santa Monica Convalescent Center I)";
+515         if location_address =: "3111 Santa Anita Ave" and location_type =: "Skilled" then location = "Valley View Post Acute (Previously Elmcrest Care Center)";
+516         if location_address =: "3611 E Imperial Hwy" and location_type =: "Skilled" then location = "Lynwood Post Acute Care Center (Previously Lynwood Healthcare Center)";
+517         if location_address =: "4061 Grand View Blvd" and location_type =: "Residential" then location = "Ivy Park at Culver City (Previously Sunrise Villa Culver City)";
+518         if location_address =: "501 S College Ave" and location_type =: "Residential" then location = "Claremont Hacienda (Previously Oak Park Manor)";
+519         if location_address =: "5044 Buffington Rd" and location_type =: "Skilled" then location = "The Gardens of El Monte (Previously Idle Acre Sanitarium & Convalescent Hospital)";
+520         if location_address =: "519 W Badillo St" and location_type =: "Skilled" then location = "Harvard Creek Post-Acute (Previously Royal Crest Health Care)";
+521         if location_address =: "5925 Alcoa Ave" and location_type =: "Food" then location = "Palisades Ranch, Inc. (Previously Goldberg & Solovy Foods)";
+522         if location_address =: "6520 West Blvd" and location_type =: "Skilled" then location = "Hyde Park Healthcare Center (Previously Hyde Park Convalescent Hospital)";
+523         if location_address =: "6600 Sepulveda Blvd" and location_type =: "Skilled" then location = "Berkley Valley Post-Acute (Previously Berkley Valley Convalescent Hospital)";
+524         if location_address =: "6740 Wilbur Ave" and location_type =: "Skilled" then location = "Parkwest Healthcare Center (Previously West Valley Sub-Acute and Rehab)";
+525         if location_address =: "6835 Hazeltine Ave" and location_type =: "Skilled" then location = "The Care Center on Hazeltine (Previously Van Nuys Health Care Center)";
+526         if location_address =: "7055 Shoup Ave" and location_type =: "Residential" then location = "West Hills Assisted Living (Previously West Valley Assisted Living)";
+527         if location_address =: "7332 Claire Ave" and location_type =: "Congregate" then location = "All Care - S.F. Valley (Previously S.F. Valley Congregate Living, Inc.)";
+528         if location_address =: "801 Cypress Way" and location_type =: "Residential" then location = "West Park Senior Living (Previously Atria Rancho Park)";
+529         if location_address =: "901 W Santa Anita Ave" and location_type =: "Residential" then location = "Vista Cove at San Gabriel (Previously Royal Vista San Gabriel)";
+530         if location_address =: "975 N Virgil Ave" and location_type =: "Skilled" then location = "Virgil Rehabilitation & Skilled Nursing Center (Previously Virgil Convalescent Hospital)";
+531
+532         location = strip(prxchange('s/\(\d\)/ /', 1, location));
+533         location_UP = strip(upcase(compbl(location)));
+534
+535         if outbreak_number = 'OB555555' then location = 'Example'; /*Left as example syntax*/
+536
+537        %mend namech;
+538
+539
+540
+541
+542        * HARD CODE SETTING TYPE;
+543
+544        %macro typech();
+545
+546           location_type_orig = Location_Type;
+547          if outbreak_number = "OB55555" then location_type = "New Location Type"; *left as example syntax;
+548
+549           *--------------------------------------------------------------------------------------------------------------------------------------------------;
+550        *--------------------------------------------------------------------------------------------------------------------------------------------------;
+551        * ===>> LEAVE FLAGS FOLLOWING BELOW THE HARD CODED LIST  <<<=== ;
+552        *--------------------------------------------------------------------------------------------------------------------------------------------------;
+553        *--------------------------------------------------------------------------------------------------------------------------------------------------;
+554        *--------------------------------------------------------------------------------------------------------------------------------------------------;
+555        * keep flags here or else overwrites original location type;
+556        *--------------------------------------------------------------------------------------------------------------------------------------------------;
+557          /*DO NOT UPDATE CODE BELOW*/
+558         if odr_flag=1 then location_type = "Group Home (ODR)";
+559         if location_type = "Food Source" then location_type = "Food Facility";
+560         if location_type = "Office" then location_type = "Workplace";
+561
+562        *--------------------------------------;
+563
+564        %mend typech;
+565
+566
+567
+568
+569        * HARD CODE ADDRESS;
+570
+571        %macro addrch();
+572        * 3. LOCATION ADDRESS;
+573        * off-campus housing -> hard code location_address to city and state;
+574        * off-campus housing -> hard code location_city_st to city and state;
+575        *--------------------------------------;
+576         *hard code address change;
+577         location_address_orig = tranwrd(location_address, ", CA 9", ", CA, 9");
+578         location_address = strip(compbl(compress(location_address, "=.")));
+579         location_address = tranwrd(location_address, ", CA 9", ", CA, 9");
+580         location_address = tranwrd(location_address, ", Ca 9", ", CA, 9");
+581         location_address = compbl(location_address);
+582         location_address = tranwrd(location_address, " ,", ",");
+583         location_address = tranwrd(location_address, " And ", " and ");
+584         location_address = tranwrd(location_address, " Avenue ", " Ave ");
+585         location_address = tranwrd(location_address, " Boulevard ", " Blvd ");
+586         location_address = tranwrd(location_address, " Street ", " St ");
+587         location_address = tranwrd(location_address, ", Apt ", ", ");
+588         location_address = tranwrd(location_address, ", Berth ", ", ");
+589         location_address = tranwrd(location_address, ", bldg ", ", Bldg ");
+590         location_address = tranwrd(location_address, ", Bldg for Dementia Residents, ", ", ");
+591         location_address = tranwrd(location_address, ", building ", ", Bldg ");
+592         location_address = tranwrd(location_address, ", Building ", ", Bldg ");
+593         location_address = tranwrd(location_address, ", Dept ", ", ");
+594         location_address = tranwrd(location_address, ", Floor ", ", Fl ");
+595         location_address = tranwrd(location_address, ", level ", ", Level ");
+596         location_address = tranwrd(location_address, ", Medical Offices ", ", ");
+597         location_address = tranwrd(location_address, ", Memory Care Locked Unit, ", ", ");
+598         location_address = tranwrd(location_address, ", Ms#", ", ");
+599         location_address = tranwrd(location_address, ", Pier ", ", ");
+600         location_address = tranwrd(location_address, ", Room ", ", Rm ");
+601         location_address = tranwrd(location_address, ", Shop ", ", ");
+602         location_address = tranwrd(location_address, ", Space ", ", Spc ");
+603         location_address = tranwrd(location_address, ", ste ", ", Ste ");
+604         location_address = tranwrd(location_address, ", STE ", ", Ste ");
+605         location_address = tranwrd(location_address, ", store ", ", ");
+606         location_address = tranwrd(location_address, ", Store ", ", ");
+607         location_address = tranwrd(location_address, ", suite ", ", Ste ");
+608         location_address = tranwrd(location_address, ", Suite ", ", Ste ");
+609         location_address = tranwrd(location_address, ", Suites ", ", Stes ");
+610         location_address = tranwrd(location_address, ", Trailer ", ", Trlr ");
+611         location_address = tranwrd(location_address, ", unit ", ", Unit ");
+612         location_address = tranwrd(location_address, ",, ", ", ");
+613         location_address = tranwrd(location_address, "#", "");
+614         location_address = tranwrd(location_address, "City Of Industry", "City of Industry");
+615         location_address = tranwrd(location_address, "E Rncho Dmngz", "East Rancho Dominguez");
+616         location_address = tranwrd(location_address, "Hacienda Hts", "Hacienda Heights");
+617
+618        *-------------------------------------------------------------------------------------------;
+619        *EXTRACT LOCATION_CITY_ST FROM ADDRESS;
+620        *-------------------------------------------------------------------------------------------;
+621         location_city_st = catx(", ", strip(scan(location_address,-3,",")), strip(scan(location_address,-2,",")));
+622
+623        *-------------------------------------------------------------------------------------------;
+624        * ->> RECODE OFF_CAMPUS HOUSING AND ADDRESS SUPPRESSION OUTBREAK -> CITY, SATE;
+625        *-------------------------------------------------------------------------------------------;
+626
+627         *FAMILY CARE IN CCLD FILE -> add outbreak number above to the flag;
+628         if family_childcare_flag = 1 or location_type =: 'Child Care Center/Home' then location_address = location_city_st;
+629
+630         *03/24/21: off Campus Housing in School settings;
+631         if location =: "Off Campus Neighborhood, Cal Poly Pomona" then do;
+632         location_address = "Pomona, CA"; location_city_st = "Pomona, CA"; end; else
+633         if location =: "Off Campus Neighborhood" or location =: "USC Greek " or location =: "Off Campus Residence" then do;
+634         location_address = "Los Angeles, CA"; location_city_st = "Los Angeles, CA"; end;
+635         if location_address = ", Los Angeles, CA," then location_city_st = "Los Angeles, CA";
+636         if location_city_st = "Los Angeles" then location_city_st = "Los Angeles, CA";
+637         if location_city_st = "Los Angeles," then location_city_st = "Los Angeles, CA";
+638         if location_city_st = "Los Angeles, " then location_city_st = "Los Angeles, CA";
+639         if location_city_st = "Los Angeles, Ca" then location_city_st = "Los Angeles, CA";
+640
+641        *11/13/2020 - Home care facility. Marita said to list as this;
+642         if outbreak_number = "OB20201923" then location_city_st = "Inglewood, CA";
+643
+644        *Private residence used as filming location;
+645         if outbreak_number = "OB20211906" then location_city_st = "Encino, CA";
+646
+647        %mend addrch;
+648
+649
+650        * FLAG COVID-19 DESIGNATED CENTERS FOR REMOVAL OR FOOTNOTE;
+651
+652        *Search %let Covid19_fac;
+653        %macro centerch();
+654
+655           if outbreak_number in (
+656        "HF2020100"
+657        "HF2020123"
+658        "HF2020153"
+659        "HF2020170"
+660        "HF2020173"
+661        "HF2020176"
+662        "HF2020180"
+663        "HF2020189"
+664        "HF2020190"
+665        "HF2020192"
+666        "HF2020208"
+667        "HF2020227"
+668        "HF2020234"
+669        "HF2020248"
+670        "HF2020268"
+671        "HF2020274"
+672        "HF2020311"
+673        "HF2020327"
+674        "HF2020334"
+675        "HF2020481"
+676        "HF2020489"
+677        "HF202057"
+678        "HF202060"
+679        "HF202066"
+680        "HF2020667"
+681        "HF2020697"
+682        "HF2020763"
+683        "HF202082"
+684        "HF202085"
+685        "HF202087"
+686        "HF202088"
+687        "HF202089"
+688        "HF202094"
+689
+690           ) then do;
+691               Covid19_facility=1;
+692               location = CATX(" ", LOCATION, " **");
+693           end;
+694
+695        %mend centerch;
+696
+697
+698        /*Search macro prop*/
+699        %macro loc();
+700
+701        location_address = strip(compbl(location_address));
+702         location_address = tranwrd(location_address, " A ", " a ");
+703         location_address = tranwrd(location_address, " An ", " an ");
+704         location_address = tranwrd(location_address, " And ", " and ");
+705         location_address = tranwrd(location_address, " As ", " as ");
+706         location_address = tranwrd(location_address, " At ", " at ");
+707         location_address = tranwrd(location_address, " But ", " but ");
+708         location_address = tranwrd(location_address, " By ", " by ");
+709         location_address = tranwrd(location_address, " For ", " for ");
+710         location_address = tranwrd(location_address, " From ", " from ");
+711         location_address = tranwrd(location_address, " If ", " if ");
+712         location_address = tranwrd(location_address, " In ", " in ");
+713         location_address = tranwrd(location_address, " Inr ", " INR ");
+714         location_address = tranwrd(location_address, " Into ", " into ");
+715         location_address = tranwrd(location_address, " Lmu ", " LMU ");
+716         location_address = tranwrd(location_address, " Mcnab ", " McNab ");
+717         location_address = tranwrd(location_address, " Of ", " of ");
+718         location_address = tranwrd(location_address, " Off ", " off ");
+719         location_address = tranwrd(location_address, " On ", " on ");
+720         location_address = tranwrd(location_address, " Onto ", " onto ");
+721         location_address = tranwrd(location_address, " Or ", " or ");
+722         location_address = tranwrd(location_address, " Pch,", " PCH,");
+723         location_address = tranwrd(location_address, " So ", " so ");
+724         location_address = tranwrd(location_address, " Than ", " than ");
+725         location_address = tranwrd(location_address, " That ", " that ");
+726         location_address = tranwrd(location_address, " The ", " the ");
+727         location_address = tranwrd(location_address, " To ", " to ");
+728         location_address = tranwrd(location_address, " Up ", " up ");
+729         location_address = tranwrd(location_address, " Upon ", " upon ");
+730         location_address = tranwrd(location_address, " With ", " with ");
+731         location_address = tranwrd(location_address, ", Suite f,", ", Suite F,");
+732         location_address = tranwrd(location_address, "#2052a,", "#2052A,");
+733         location_address = tranwrd(location_address, "#e", "#E");
+734         location_address = tranwrd(location_address, "Lmu Drive", "LMU Drive");
+735         location_address = tranwrd(location_address, "Mcbean ", "McBean ");
+736         location_address = tranwrd(location_address, "Mccadden ", "McCadden ");
+737         location_address = tranwrd(location_address, "Mcclintock ", "McClintock ");
+738         location_address = tranwrd(location_address, "Mcdonnell ", "McDonnell ");
+739         location_address = tranwrd(location_address, "Mclaughlin ", "McLaughlin ");
+740         location_address = tranwrd(location_address, "Mcnulty ", "McNulty ");
+741         location_address = tranwrd(location_address, "Omelveny Ave", "O'Melveny Ave");
+742         location_address = tranwrd(location_address, "Van Nuys Bl,", "Van Nuys Blvd,");
+743         location_address = tranwrd(location_address, "WHITTIER BLVD, WHITTIER", "Whittier Blvd, Whittier");
+744         location_address = tranwrd(location_address, ", Valid, Not Geocoded", "");
+745         location_address = tranwrd(location_address, " , , ", " , ");
+746         location_address = tranwrd(location_address, " ,", ",");
+747         location_address = strip(compbl(location_address));
+748         location_prop = strip(compbl(location));
+749         location_prop = tranwrd(location_prop, 'A&a', 'A & A');
+750         location_prop = tranwrd(location_prop, "—", "-");
+751         location_prop = tranwrd(location_prop, "’", "'");
+752         location_prop = tranwrd(location_prop, " Co ", " Co. ");
+753         location_prop = tranwrd(location_prop, " For ", " for ");
+754         location_prop = tranwrd(location_prop, " Inc ", " Inc. ");
+755         location_prop = tranwrd(location_prop, " Mens ", " Men's ");
+756         location_prop = tranwrd(location_prop, " To ", " to ");
+757         location_prop = tranwrd(location_prop, ", Inc. ", " Inc. ");
+758         location_prop = tranwrd(location_prop, ", Llp", ", LLP");
+759         location_prop = tranwrd(location_prop, ", Pbc", ", PBC");
+760         location_prop = tranwrd(location_prop, ": ", ", ");
+761         location_prop = tranwrd(location_prop, ".Com", ".com");
+762         location_prop = tranwrd(location_prop, "Cedars Sinai", "Cedars-Sinai");
+763         location_prop = tranwrd(location_prop, "Childrens", "Children's");
+764         location_prop = tranwrd(location_prop, "Coca Cola", "Coca-Cola");
+765         location_prop = tranwrd(location_prop, "Community - Bridge - Housing, Sylmar", "Community Bridge Housing, Sylmar");
+766         location_prop = tranwrd(location_prop, "Contruction", "Construction");
+767         location_prop = tranwrd(location_prop, "Crescent Hotel Apartments/ Property", "Crescent Hotel Apartments");
+768         location_prop = tranwrd(location_prop, "Crossroads School For The Arts and Sciences", 'Crossroads School for Arts & Sciences');
+769         location_prop = tranwrd(location_prop, "Dba, Completes", "DBA: Completes");
+770         location_prop = tranwrd(location_prop, "Endemolshine ", "Endemol Shine ");
+771         location_prop = tranwrd(location_prop, "Etta- Summer", "ETTA - Summer");
+772         location_prop = tranwrd(location_prop, "Gloabl", "Global");
+773         location_prop = tranwrd(location_prop, "Huntington Drive Health and Rehabilitation", 'Huntington Drive Health & Rehabilitation');
+774         location_prop = tranwrd(location_prop, "In N Out ", "In-N-Out ");
+775         location_prop = tranwrd(location_prop, "Javiers ", "Javier's ");
+776         location_prop = tranwrd(location_prop, "Kai Car Dealership", "Kia Car Dealership");
+777         location_prop = tranwrd(location_prop, "Kei Ai", "Kei-Ai");
+778         location_prop = tranwrd(location_prop, "LA City College", "Los Angeles City College");
+779         location_prop = tranwrd(location_prop, "LA County Department of Medical Examiner-Coroner", "LA County Department of Medical Examiner - Coroner");
+780         location_prop = tranwrd(location_prop, "LA County Dept.", "LA County Department");
+781         location_prop = tranwrd(location_prop, "Los Angeles City Planning Department", "LA City Planning Department");
+782         location_prop = tranwrd(location_prop, "Los Angeles City", "LA City");
+783         location_prop = tranwrd(location_prop, "Los Angeles County", "LA County");
+784         location_prop = tranwrd(location_prop, "Magan Medical Clinic,", "Magan Medical Clinic");
+785         location_prop = tranwrd(location_prop, "Mcarthur", "MacArthur");
+786         location_prop = tranwrd(location_prop, "Mercedes Benz", "Mercedes-Benz");
+787         location_prop = tranwrd(location_prop, "Moa, Moa, Inc.", "Moa Moa, Inc.");
+788         location_prop = tranwrd(location_prop, "Ms Hazel", "Ms. Hazel");
+789         location_prop = tranwrd(location_prop, "New Indy Tri-Paq", "New-Indy TriPAQ");
+790         location_prop = tranwrd(location_prop, "Outback Steakhouse -Norwalk", "Outback Steakhouse - Norwalk");
+791         location_prop = tranwrd(location_prop, "Pavillions", "Pavilions");
+792         location_prop = tranwrd(location_prop, "Pepsi Co Foods Na", "PepsiCo Foods NA");
+793         location_prop = tranwrd(location_prop, "Project 6 Dd Homes", "Project Six DD Homes");
+794         location_prop = tranwrd(location_prop, "Purejoy Homes 2-Icf-Ddh", "Purejoy Homes 2 ICF-DDH");
+795         location_prop = tranwrd(location_prop, "Recuperative Care Alhambra", "Recuperative Care - Alhambra");
+796         location_prop = tranwrd(location_prop, "Recuperative Care LA", "Recuperative Care - LA");
+797         location_prop = tranwrd(location_prop, "Rehababilitation", "Rehabilitation");
+798         location_prop = tranwrd(location_prop, "Scb Division of Dcx - Chol Enterprises, Inc.", "SCB Division of DCX - CHOL Enterprises, Inc.");
+799         location_prop = tranwrd(location_prop, "Services-Thurin", "Services - Thurin");
+800         location_prop = tranwrd(location_prop, "St Joseph Center Bread", "St. Joseph Center Bread");
+801         location_prop = tranwrd(location_prop, "Sunrise Assisted Living of Woodland Hills", "Sunrise of Woodland Hills");
+802         location_prop = tranwrd(location_prop, "Sunrise Assisted Living Studio City", "Sunrise of Studio City");
+803         location_prop = tranwrd(location_prop, "Sunrise-Beverly Hills", "Sunrise of Beverly Hills");
+804         location_prop = tranwrd(location_prop, "Tlc-", "TLC ");
+805         location_prop = tranwrd(location_prop, "U.S.", "US");
+806         location_prop = tranwrd(location_prop, "Walgreens 12529", "Walgreens #12529");
+807         location_prop = tranwrd(location_prop, "Worthams", "Wortham's");
+808         location_prop = tranwrd(location_prop, " – ", " - ");
+809         location_prop = tranwrd(location_prop, "High, LAUSD", "High School, LAUSD");
+810         location_prop = tranwrd(location_prop, "Elementary, LAUSD", "Elementary School, LAUSD");
+811         location_prop = tranwrd(location_prop, "Middle, LAUSD", "Middle School, LAUSD");
+812         location_prop = tranwrd(location_prop, "Los Angeles Unified School District", "LAUSD");
+813         location_prop = tranwrd(location_prop, " (LAUSD)", ", LAUSD");
+814         location_prop = tranwrd(location_prop, "Corp ", "Corp. ");
+815         if find(location_prop, "The Home Depot") = 0 then location_prop = tranwrd(location_prop, "The Home Depot", "Home Depot");
+816         location_prop = tranwrd(location_prop, " DP SNF", " D/P SNF");
+817         location_prop = strip(compbl(location_prop));
+818        %mend loc;
+819
+820
+821
+822        %let revClosed =
+823        "OB20222133" /*Added 8/29 as site visit was made due to EH violation but OB itself is no longer active; check for when fieldwork status is updated*/
+824        ;
+825
+826
+827        %let manFLag =
+828        ;
+829
+830
+831        %put &revClosed;
+832
+833
+834        /* caller: loc macro tidies address and property names */
+835        data locs;
+836           length location location_address $120;
+837           input location_address & location &;
+838           datalines;
+841        ;
+842        run;
+"OB20222133"
+NOTE: DATA WORK.LOCS
+
+NOTE: Processing inline DATALINES (2 lines)
+
+NOTE: The data set WORK.LOCS has 2 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+843
+844        data tidy;
+845           set locs;
+846           %loc();
+847        run;
+NOTE: DATA WORK.TIDY
+
+
+NOTE: There were 2 observations read from the data set WORK.LOCS.
+NOTE: The data set WORK.TIDY has 2 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+848
+849        proc print data=tidy;
+850           var location_address location_prop;
+851        run;
+NOTE: PROC PRINT data=WORK.TIDY
+
+
+NOTE: There were 2 observations read from the data set WORK.TIDY.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

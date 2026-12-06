@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_macro_namech_centerch",
+  "source_file": "include outbreak changes.sas",
+  "source_blob_sha": "8b01d9e5114796d543ad9129a6397b5fd787d696",
+  "source_commit": "6c937c84ba0eafa52a64400c9dabda4c09dddfd4",
+  "notes": "Calls namech and centerch on three mock facility rows; script is the original file plus a caller."
+}
